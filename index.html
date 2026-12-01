@@ -133,6 +133,18 @@
     .keyhint { display: none; }
   }
   #login { max-width: 420px; margin: 60px auto; }
+  details.check { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; background: #fbfcfd; }
+  details.check summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details.check ol { margin: 8px 0 2px; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+  .help { max-width: 860px; }
+  .help h2 { margin-top: 0; } .help h3 { margin: 22px 0 6px; }
+  .help li, .help p { line-height: 1.6; }
+  .help details { border-bottom: 1px solid var(--line); padding: 10px 2px; }
+  .help details summary { cursor: pointer; font-weight: 600; }
+  .help details > div { padding: 6px 0 2px 2px; }
+  .help .toc a { margin-right: 14px; }
+  main a { color: var(--accent); }
+  .welcome { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   #login input { font-size: 18px; }
   #login .code { letter-spacing: 6px; text-align: center; }
 </style>
@@ -145,6 +157,7 @@
     <button data-view="export">Export audio</button>
     <button data-view="users">Users</button>
     <button data-view="activity">Activity</button>
+    <button data-view="help">Help</button>
   </nav>
   <div class="who"><span id="upq" class="badge" style="display:none;cursor:pointer"></span> <span id="who"></span> <button class="small" id="signOutBtn" style="display:none">Sign out</button></div>
 </header>
@@ -217,6 +230,84 @@
       <p class="meta">Only these addresses can sign in. The list is fixed; it can be changed only in the Users tab of
         the data sheet in the owner's Drive. The sentences and recordings are shared with no one.</p>
       <table><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th></tr></thead><tbody id="userRows"></tbody></table>
+    </div>
+  </section>
+
+
+  <!-- Help -->
+  <section id="view-help" class="hidden">
+    <div class="panel help">
+      <h2>Help</h2>
+      <p class="toc"><a href="#h-start">Getting started</a><a href="#h-guide">Recording guide</a><a href="#h-status">What the labels mean</a><a href="#h-faq">FAQ</a></p>
+
+      <h3 id="h-start">Getting started</h3>
+      <ol>
+        <li><b>Pick a sentence.</b> Choose a topic on the left, or use the filter and search box above the list. The sentence opens in the large card.</li>
+        <li><b>Start a recording session.</b> The first time, enter your details (name, dialect, device, room, distance). After that, each recording day starts with a 4-second room check and the reference sentence.</li>
+        <li><b>Record.</b> Press <b>● Record</b> (or the <b>R</b> key), read the sentence, press <b>■ Stop</b>.</li>
+        <li><b>Check and save.</b> Listen to the preview. Press <b>Save take</b> if it is good, or <b>Discard</b> and record again.</li>
+        <li><b>Move on.</b> Press <b>Next →</b> (or the → key). Saving carries on in the background.</li>
+      </ol>
+
+      <h3 id="h-guide">Recording guide</h3>
+      <p><b>Set up the same way every time.</b> All 776 files should sound as if they were recorded in one sitting.</p>
+      <ul>
+        <li>Use the same device, the same room and the same distance for every session.</li>
+        <li>Put the phone or laptop on a table or stand, not in your hand. Keep the microphone 20–30 cm from your mouth, slightly below it, so your breath does not hit it.</li>
+        <li>Choose a quiet room with soft furnishings (curtains, carpet, a bed or sofa). Avoid empty, echoing rooms.</li>
+        <li>Switch off fans, AC and heaters. Close doors and windows. Put the phone on Do Not Disturb.</li>
+        <li>A plain wired earphone microphone usually gives a cleaner sound than a laptop's built-in microphone.</li>
+      </ul>
+      <p><b>How to read.</b></p>
+      <ul>
+        <li>Read the sentence silently once before you record.</li>
+        <li>Press Record, wait about half a second, then read. After the last word, wait about half a second before pressing Stop. The portal trims and adds equal silence at both ends, so you do not need to time it exactly.</li>
+        <li>Speak at your normal, natural pace and tone, as you would say the sentence in conversation. Do not read slowly word by word.</li>
+        <li>Read exactly what is written. Do not correct or change words while reading.</li>
+        <li><b>Starred examples</b> (marked * or ? in the book) are deliberately unacceptable sentences. Read them as written, in the same natural way. The portal flags them in the files.</li>
+        <li><b>(679)</b> is a folk song. Choose <b>Spoken</b> or <b>Sung</b> above the Record button; you can record both.</li>
+        <li><b>(575)</b> is a long dream narration. Record it as one take; pause briefly between sentences as you naturally would.</li>
+        <li>If you stumble, cough or a noise interrupts you, press Stop, <b>Discard</b>, and record again. It is quicker than fixing it later.</li>
+      </ul>
+      <p><b>Before you save, listen to the preview.</b> Check that the whole sentence is there, nothing is cut at the start or end, and there is no background noise you can hear. Warnings under the preview tell you if the level, distance or timing needs attention.</p>
+
+      <h3 id="h-status">What the labels mean</h3>
+      <ul>
+        <li><b>Saving…</b> (blue, top right and in Takes): the take is uploading to Drive. You can keep working.</li>
+        <li><b>Not saved yet · retrying</b> (red): the connection dropped. The portal keeps trying. Keep the page open until it clears.</li>
+        <li><b>Waiting for review</b>: the take is saved and nobody has approved it yet.</li>
+        <li><b>Approved</b>: this take will be used in the final files.</li>
+        <li><b>Re-record</b>: someone marked the take as needing a new recording.</li>
+        <li>In the topic list, the upper (green) bar shows how many sentences are recorded and the lower (blue) bar how many are approved.</li>
+      </ul>
+
+      <h3 id="h-faq">FAQ</h3>
+      <details><summary>I did not get the sign-in code, or it says the code has expired.</summary><div>
+        Check the Spam and Promotions folders for an email from the portal owner (anwar2raj@gmail.com). Codes arrive within a minute or two and last 10 minutes. If it expired, press <b>Use another email</b> and ask for a new one. Only the four approved addresses receive codes; any other address gets no email.</div></details>
+      <details><summary>Do I need a code every time? What if I close the tab or window?</summary><div>
+        No. Once you sign in, this browser on this device remembers you. Closing the tab or window, or restarting the computer, does not sign you out. Each visit restarts the 30 days, so you are asked for a code again only if you do not open the portal for 30 days, press <b>Sign out</b>, clear the browser's data, or use another browser or device.</div></details>
+      <details><summary>The browser did not ask for the microphone, or I pressed Block.</summary><div>
+        Click the icon at the left end of the address bar (a lock, slider or microphone), set <b>Microphone</b> to <b>Allow</b>, and reload the page. On a phone, also check that the browser itself has microphone permission in the phone's settings. If another app (a call, WhatsApp, Zoom) is using the microphone, close it first.</div></details>
+      <details><summary>The room check says the room is too noisy.</summary><div>
+        You can still continue; it is a warning. For a better result, switch off fans and AC, close windows and doors, move away from the computer's fan, or use a wired earphone microphone. Then press <b>Measure again</b>. Lower numbers are quieter: below −60 dB is good, −60 to −50 dB is acceptable.</div></details>
+      <details><summary>It says "too loud" or "speak closer".</summary><div>
+        "Too loud" (distorted) means move the device a little further away or speak a little softer. "Speak closer" means a lot of amplification was needed, which also raises background noise; move a little closer. Keep the new distance for the rest of the session.</div></details>
+      <details><summary>I made a mistake in a take. How do I redo it?</summary><div>
+        Before saving: press <b>Discard</b> and record again. After saving: just record the sentence again and save; the new take appears at the top of <b>Takes</b>. Approve the good one and press <b>Needs re-recording</b> on the bad one. Only approved takes go into the final files.</div></details>
+      <details><summary>What do Approve and Needs re-recording do, and who should press them?</summary><div>
+        <b>Approve</b> chooses the take that will be used for that sentence. <b>Needs re-recording</b> marks a take as not good enough, so the sentence shows up under the "Needs re-recording" filter. <b>Undo</b> reverses either. Any approved user can press them; agree among yourselves who reviews (for example, the author checks the takes after each recording day).</div></details>
+      <details><summary>The label says "not saved yet · retrying". Can I close the page?</summary><div>
+        Better not. The takes are kept safely in this browser and the portal keeps retrying, but they reach Drive only while the page is open. If you do close it, they are uploaded automatically the next time you open the portal <b>in the same browser on the same device</b>.</div></details>
+      <details><summary>Can I use different devices?</summary><div>
+        Yes. Sign in on each device with the same email (each needs its own code the first time). But for the recordings themselves, try to use <b>one device</b> for all 776 sentences, so they all sound alike. If you must switch, the portal runs a new room check on the new device and asks you to confirm the device name, and the change is recorded with each take.</div></details>
+      <details><summary>If I use multiple devices, will my work be in sync?</summary><div>
+        Yes. All saved takes, approvals and progress are stored in Drive, not on the device, so every device shows the same state after it loads (press reload to see work done on another device a moment ago). The only exception is a take still marked <b>Saving…</b> or <b>retrying</b>: it exists only on the device where it was recorded until the upload finishes.</div></details>
+      <details><summary>How do I find the sentences I have not recorded yet?</summary><div>
+        Use the filter above the sentence list and choose <b>Not recorded</b>. Other choices show sentences waiting for review, those needing re-recording, approved ones, and those marked unacceptable in the book. You can also type a number or a word in the search box.</div></details>
+      <details><summary>How do I record (679) as a song?</summary><div>
+        Open (679). Above the Record button choose <b>Sung</b>, then record. The sung take is saved separately (0679_sung.mp3) so the spoken and sung versions can both be kept.</div></details>
+      <details><summary>Where do the recordings go, and who can hear them?</summary><div>
+        Into a private folder in the portal owner's Google Drive (anwar2raj@gmail.com), shared with no one. Only the four approved users can sign in to the portal, and nothing is public. Each take keeps an untouched original (WAV) and a cleaned, levelled MP3.</div></details>
     </div>
   </section>
 
@@ -328,9 +419,19 @@ function boot() {
   showView('sentences');
   var first = S.sentences.filter(function (s) { return !s.rec_status || s.rec_status === 'none'; })[0] || S.sentences[0];
   renderTopics(); renderList(); select(first.id);
+  if (stored('sabiri_welcomed') !== '1') showWelcome();
 }).catch(function (e) {
   if (TOKEN) $('loading').textContent = 'Could not load the portal: ' + errMsg(e);
 });
+}
+
+function showWelcome() {
+  var v = $('view-sentences'); if (!v || $('welcome')) return;
+  var w = el('div', { class: 'notice info welcome', id: 'welcome' }, [
+    el('span', { text: 'New here? The Help page explains how to record, step by step, and answers common questions.' }),
+    el('span', {}, [el('button', { class: 'small primary', text: 'Open Help', onclick: function () { store('sabiri_welcomed', '1'); w.remove(); showView('help'); } }), ' ',
+      el('button', { class: 'small', text: 'Dismiss', onclick: function () { store('sabiri_welcomed', '1'); w.remove(); } })])]);
+  v.insertBefore(w, v.firstChild);
 }
 
 /* ============================================================ sign-in */
@@ -382,14 +483,20 @@ $('nav').addEventListener('click', function (ev) {
 });
 function showView(v) {
   S.view = v;
-  ['sentences', 'export', 'users', 'activity'].forEach(function (x) {
+  ['sentences', 'export', 'users', 'activity', 'help'].forEach(function (x) {
     $('view-' + x).classList.toggle('hidden', x !== v);
   });
   Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('active', b.getAttribute('data-view') === v); });
   if (v === 'export') renderExportSummary();
   if (v === 'users') renderUsers();
   if (v === 'activity') loadActivity();
+  window.scrollTo(0, 0);
 }
+
+document.querySelector('#view-help .toc').addEventListener('click', function (e) {
+  var a = e.target.closest('a'); if (!a) return; e.preventDefault();
+  var t = document.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth' });
+});
 
 /* ============================================================ topics & list */
 function renderTopics() {
@@ -559,6 +666,17 @@ function renderRecorderBox(s) {
     box.appendChild(el('button', { class: 'primary', text: 'Start recording session', onclick: function () { openSessionWizard(false); } }));
     return box;
   }
+  var ck = el('details', { class: 'check' }, [el('summary', { text: 'Before you record: checklist' }), el('ol', {}, [
+    el('li', { text: 'Same room, device and distance as before. Device on a stand, 20–30 cm from your mouth.' }),
+    el('li', { text: 'Read the sentence silently once.' }),
+    el('li', { text: 'Press Record (or R), wait half a second, read at your natural pace, wait half a second, press Stop.' }),
+    el('li', { text: 'Read exactly as written, starred examples too.' }),
+    el('li', { text: 'Listen to the preview: Save take if it is good, Discard and try again if not.' })
+  ]), el('a', { href: '#', text: 'Full recording guide', onclick: function (e) { e.preventDefault(); showView('help');
+    setTimeout(function () { $('h-guide').scrollIntoView(); }, 30); } })]);
+  if (stored('sabiri_checklist') !== 'closed') ck.open = true;
+  ck.addEventListener('toggle', function () { store('sabiri_checklist', ck.open ? 'open' : 'closed'); });
+  box.appendChild(ck);
   box.appendChild(el('p', { class: 'meta' }, ['Today\'s session · ' + (S.session.dialect || '') + ' · ' + (S.session.device || '') + ' · ',
     el('a', { href: '#', text: 'new room check', onclick: function (e) { e.preventDefault(); S.session = null; openSessionWizard(); } })]));
   var btn = el('button', { class: 'recbtn' + (Rec.recording ? ' stop' : ''), id: 'recBtn', text: Rec.recording ? '■ Stop' : '● Record', onclick: toggleRecord });
@@ -830,7 +948,7 @@ function showMicProblem(e) {
 function todayKey(d) { var x = d ? new Date(d) : new Date(); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); }
 function reuseTodaysSession() {
   var l = S.lastSession;
-  if (l && l.ref_take_id && todayKey(l.started_at) === todayKey()) {
+  if (l && l.ref_take_id && todayKey(l.started_at) === todayKey() && stored('sabiri_session') === String(l.session_id)) {
     S.session = { session_id: l.session_id, speaker_name: l.speaker_name, dialect: l.dialect, device: l.device,
       room: l.room, distance: l.distance, notes: l.notes, noise_db: Number(l.noise_db) };
   }
@@ -842,7 +960,8 @@ function openSessionWizard(editDetails) {
   var l = S.lastSession;
   var known = l ? { speaker_name: l.speaker_name || '', dialect: l.dialect || '', device: l.device || '', room: l.room || '',
     distance: l.distance || '', notes: l.notes || '' } : null;
-  var state = { step: known && known.device && !editDetails ? 2 : 1, noise_db: null, refRes: null, info: known || {} };
+  var sameDevice = stored('sabiri_device_ok') === '1';
+  var state = { step: known && known.device && !editDetails && sameDevice ? 2 : 1, noise_db: null, refRes: null, info: known || {} };
   var root = $('modalRoot');
   function close() { Rec.stopMeter(); root.innerHTML = ''; }
   function render() {
@@ -856,6 +975,7 @@ function openSessionWizard(editDetails) {
     root.appendChild(el('div', { class: 'modal-bg' }, [m]));
   }
   function stepInfo(m) {
+    if (known && known.device && !sameDevice) m.appendChild(el('div', { class: 'notice warn', text: 'This is the first session on this device or browser. Your saved details are filled in below: correct the device name if it is different, and try to keep the same room and distance.' }));
     m.appendChild(el('p', { class: 'meta', text: 'Use the same device, room and distance for every session, so all 776 files sound alike.' }));
     var name = el('input', { id: 'sw_name', value: state.info.speaker_name || (S.user.name || '') });
     var dialect = el('select', { id: 'sw_dialect' }, ['Kargil', 'Suru valley', 'Eastern Purgi (Sod, Chiktan)', 'Drass', 'Other'].map(function (d) { return el('option', { text: d }); }));
@@ -948,6 +1068,7 @@ function openSessionWizard(editDetails) {
       var info = Object.assign({}, state.info, { noise_db: Math.round(state.noise_db * 10) / 10 });
       call('api_startSession', info).then(function (r) {
         S.session = Object.assign({ session_id: r.session_id }, info);
+        store('sabiri_session', String(r.session_id)); store('sabiri_device_ok', '1');
         S.lastSession = Object.assign({ session_id: r.session_id, started_at: new Date().toISOString(), ref_take_id: 'pending' }, info);
         var st = state.refRes.stats;
         UQ.add({ id: ref.id, reference: true, session_id: r.session_id, duration_s: Math.round(st.duration_s * 100) / 100,
