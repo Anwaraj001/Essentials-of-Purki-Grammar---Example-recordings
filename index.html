@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2733; --muted: #5d6b7a; --line: #dde3ea;
+    --accent: #1f5f8b; --accent-soft: #e6f0f7; --ok: #2e7d4f; --ok-soft: #e5f4ea;
+    --warn: #a86200; --warn-soft: #fdf1df; --bad: #b3261e; --bad-soft: #fbe7e5; --rec: #c62828;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: 'Noto Sans', Arial, sans-serif; font-size: 15px; line-height: 1.45; }
+  button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); padding: 7px 12px; }
+  button:hover:not(:disabled) { border-color: #b8c3cf; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  button.danger { color: var(--bad); }
+  button.small { padding: 3px 8px; font-size: 13px; }
+  input, select, textarea { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px;
+    background: #fff; color: var(--ink); width: 100%; }
+  textarea { resize: vertical; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  .arabic { font-family: 'Noto Naskh Arabic', 'Arial', serif; font-size: 22px; line-height: 1.9; direction: rtl; text-align: right; }
+  textarea.arabic { font-size: 20px; }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 18px; background: #fff;
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; white-space: nowrap; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: none; background: none; padding: 6px 10px; color: var(--muted); }
+  nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .who { margin-left: auto; font-size: 13px; color: var(--muted); }
+  main { padding: 16px 18px 60px; max-width: 1400px; margin: 0 auto; }
+  .layout { display: grid; grid-template-columns: 290px 1fr; gap: 16px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .topics { position: sticky; top: 64px; max-height: calc(100vh - 80px); overflow: auto; padding: 8px; }
+  .topic { display: block; width: 100%; text-align: left; border: none; padding: 8px 8px; border-radius: 6px; }
+  .topic.active { background: var(--accent-soft); }
+  .topic .t { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; }
+  .topic .n { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .bars { display: grid; gap: 2px; margin-top: 4px; }
+  .bar { height: 4px; background: #e9edf1; border-radius: 2px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--ok); }
+  .bar.rec > i { background: var(--accent); }
+  .legend { font-size: 12px; color: var(--muted); padding: 6px 8px 10px; }
+  .legend i { display: inline-block; width: 10px; height: 4px; vertical-align: middle; margin: 0 4px 0 8px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar select, .toolbar input { width: auto; }
+  .toolbar .grow { flex: 1; min-width: 160px; }
+  .list { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; margin-bottom: 14px; }
+  .row { display: grid; grid-template-columns: 56px 1fr 74px; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #eef1f4;
+    cursor: pointer; font-size: 14px; align-items: center; }
+  .row:last-child { border-bottom: none; }
+  .row.active { background: var(--accent-soft); }
+  .row .rid { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .row .rtxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .rst { text-align: right; white-space: nowrap; }
+  .st { display: inline-block; min-width: 20px; text-align: center; font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #eef1f4; color: var(--muted); white-space: nowrap; }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); }
+  .badge.info { background: var(--accent-soft); color: var(--accent); }
+  .card-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+  .card-head h2 { margin: 0; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .notice { border-radius: 8px; padding: 9px 12px; font-size: 14px; margin: 10px 0; }
+  .notice.warn { background: var(--warn-soft); color: #6f4100; }
+  .notice.bad { background: var(--bad-soft); color: #7a1a14; }
+  .notice.ok { background: var(--ok-soft); color: #1d5436; }
+  .notice.info { background: var(--accent-soft); color: #18486a; }
+  .field { margin-top: 12px; }
+  .field .lab { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .field .val { margin-top: 2px; white-space: pre-wrap; }
+  .field .book { margin-top: 4px; font-size: 13px; color: var(--muted); border-left: 3px solid var(--warn); padding-left: 8px; }
+  .field .book.arabic { font-size: 17px; border-left: none; border-right: 3px solid var(--warn); padding-left: 0; padding-right: 8px; }
+  .roman { font-size: 18px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .rec-box { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: #fbfcfd; }
+  .rec-box h3, .takes h3 { margin: 0 0 8px; font-size: 15px; }
+  .recbtn { width: 100%; padding: 16px; font-size: 18px; font-weight: 600; border-radius: 10px; border: none; color: #fff; background: var(--rec); }
+  .recbtn.stop { background: #333; }
+  .meter { height: 14px; background: #e9edf1; border-radius: 7px; overflow: hidden; margin: 10px 0 4px; position: relative; }
+  .meter > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #2e7d4f 0%, #2e7d4f 70%, #d8a000 85%, #c62828 100%); }
+  .meter-lab { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .take { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; padding: 10px 0; border-top: 1px solid #eef1f4; align-items: center; }
+  .take:first-of-type { border-top: none; }
+  .take .tb { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  audio { width: 100%; height: 36px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eef1f4; vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(20, 30, 40, .45); display: flex; align-items: flex-start;
+    justify-content: center; z-index: 50; overflow: auto; padding: 30px 12px; }
+  .modal { background: #fff; border-radius: 12px; max-width: 620px; width: 100%; padding: 20px 22px; }
+  .modal h2 { margin: 0 0 6px; font-size: 19px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .steps { display: flex; gap: 6px; margin: 8px 0 14px; }
+  .steps span { flex: 1; height: 4px; background: #e9edf1; border-radius: 2px; }
+  .steps span.on { background: var(--accent); }
+  .big { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .center { text-align: center; }
+  .muted { color: var(--muted); }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #24313d; color: #fff;
+    padding: 10px 16px; border-radius: 8px; z-index: 60; font-size: 14px; max-width: 90vw; }
+  .loading { padding: 80px 20px; text-align: center; color: var(--muted); }
+  .progress { height: 10px; background: #e9edf1; border-radius: 5px; overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .hidden { display: none !important; }
+  kbd { font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .topics { position: static; max-height: none; }
+    .topics.collapsed .topic-list { display: none; }
+    .split { grid-template-columns: 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    main { padding: 10px 10px 60px; }
+    .row { grid-template-columns: 46px 1fr 60px; }
+    header { position: static; padding: 8px 10px; gap: 4px 10px; }
+    header h1 { font-size: 16px; }
+    nav button { padding: 5px 8px; }
+    .who { width: 100%; margin-left: 0; font-size: 12px; }
+    .keyhint { display: none; }
+  }
+  #login { max-width: 420px; margin: 60px auto; }
+  #login input { font-size: 18px; }
+  #login .code { letter-spacing: 6px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sabiri Portal</h1>
+  <nav id="nav">
+    <button data-view="sentences" class="active">Sentences</button>
+    <button data-view="export">Export audio</button>
+    <button data-view="users">Users</button>
+    <button data-view="activity">Activity</button>
+  </nav>
+  <div class="who"><span id="who"></span> <button class="small" id="signOutBtn" style="display:none">Sign out</button></div>
+</header>
+<main>
+  <div id="login" class="panel hidden">
+    <h2 style="margin-top:0">Sign in</h2>
+    <div id="loginStep1">
+      <p class="meta">Enter your approved email address. A 6-digit code will be sent to it.</p>
+      <label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="name@gmail.com">
+      <div class="actions"><button class="primary" id="sendCodeBtn">Send code</button></div>
+    </div>
+    <div id="loginStep2" class="hidden">
+      <p class="meta">If <b id="loginEmailShow"></b> is on the approved list, a code is on its way. Check the inbox (and spam). The code is valid for 10 minutes.</p>
+      <label>Code</label><input id="loginCode" class="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+      <div class="actions"><button class="primary" id="verifyBtn">Sign in</button> <button id="backBtn">Use another email</button></div>
+    </div>
+    <p class="meta" id="loginMsg"></p>
+  </div>
+  <div id="loading" class="loading hidden">Loading the examples…</div>
+
+  <!-- Sentences -->
+  <section id="view-sentences" class="hidden">
+    <div class="layout">
+      <aside class="panel topics" id="topics">
+        <div class="legend"><b>Topics</b><i style="background:var(--ok)"></i>recorded<i style="background:var(--accent)"></i>audio approved</div>
+        <button class="small hidden" id="toggleTopics" style="margin:0 8px 6px">Show topics</button>
+        <div class="topic-list" id="topicList"></div>
+      </aside>
+      <div>
+        <div class="toolbar">
+          <select id="filter">
+            <option value="all">All examples</option>
+            <option value="norec">Not recorded</option>
+            <option value="recorded">Recorded, waiting for review</option>
+            <option value="redo">Needs re-recording</option>
+            <option value="approved">Audio approved</option>
+            <option value="marked">Marked unacceptable in book</option>
+          </select>
+          <input id="search" class="grow" placeholder="Search number or text">
+          <span class="meta" id="count"></span>
+        </div>
+        <div class="list" id="list"></div>
+        <div class="panel" id="card"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Export -->
+  <section id="view-export" class="hidden">
+    <div class="panel" style="max-width:760px">
+      <h2 style="margin-top:0">Export audio for the author</h2>
+      <p>Builds a new folder in Drive with one MP3 per example, named <b>0001.mp3</b> to <b>0776.mp3</b>,
+        in sub-folders by chapter and section, plus <b>manifest.csv</b> listing every file with its text.
+        The folder is private: only the owner (anwar2raj@gmail.com) can open it. To get a zip, the owner opens it in
+        Drive, right-clicks it and chooses <b>Download</b>.</p>
+      <div class="stats" id="exportSummary"></div>
+      <label><input type="checkbox" id="useLatest" style="width:auto"> Where no take is approved yet, use the latest take</label>
+      <div class="actions"><button class="primary" id="exportBtn">Build export folder</button></div>
+      <div id="exportProgress" class="hidden" style="margin-top:14px">
+        <div class="progress"><i id="exportBar"></i></div>
+        <p class="meta" id="exportMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Users -->
+  <section id="view-users" class="hidden">
+    <div class="panel" style="max-width:820px">
+      <h2 style="margin-top:0">Approved users</h2>
+      <p class="meta">Only these addresses can sign in. The list is fixed; it can be changed only in the Users tab of
+        the data sheet in the owner's Drive. The sentences and recordings are shared with no one.</p>
+      <table><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Status</th></tr></thead><tbody id="userRows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section id="view-activity" class="hidden">
+    <div class="panel">
+      <h2 style="margin-top:0">Recent activity</h2>
+      <p class="meta">The latest 300 actions. The full record is in the History tab of the data sheet.</p>
+      <div id="activityTable"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+'use strict';
+
+/* ============================================================ server calls */
+var API_URL = 'https://script.google.com/macros/s/AKfycbyByxIrJeHr1r7yFMKsn-YirA4kusy91dxRW9N7_UM8bHtVwhPFxfqAfw28HoxsS0kNnA/exec';
+function store(k, v) {
+  try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {}
+}
+function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+var TOKEN = stored('sabiri_token');
+function post(body) {
+  return fetch(API_URL, {
+    method: 'POST', redirect: 'follow', credentials: 'omit',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  }).then(function (r) {
+    if (!r.ok) throw new Error('The data service answered ' + r.status + '.');
+    return r.json();
+  }, function () { throw new Error('Could not reach the data service. Check the internet connection.'); });
+}
+function call(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return post({ action: 'call', token: TOKEN, fn: fn, args: args }).then(function (r) {
+    if (r.error === 'signed_out') { signedOut(); throw new Error('You have been signed out. Please sign in again.'); }
+    if (r.error) throw new Error(r.error);
+    return r.result;
+  });
+}
+function signedOut() {
+  TOKEN = null; store('sabiri_token', null);
+  showLogin('Your sign-in has ended. Please sign in again.');
+}
+
+/* ============================================================ helpers */
+function $(id) { return document.getElementById(id); }
+function el(tag, attrs, children) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) {
+    if (k === 'text') e.textContent = attrs[k];
+    else if (k === 'html') e.innerHTML = attrs[k];
+    else if (k === 'class') e.className = attrs[k];
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] !== false && attrs[k] != null) e.setAttribute(k, attrs[k]);
+  });
+  (children || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function pad4(n) { return ('0000' + n).slice(-4); }
+function fmtDate(s) {
+  if (!s) return '';
+  var d = new Date(s); if (isNaN(d)) return String(s);
+  return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtDb(v) { return (v == null || v === '' || !isFinite(v)) ? '–' : (Math.round(v * 10) / 10).toFixed(1); }
+var toastTimer;
+function toast(msg, ms) {
+  var t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.add('hidden'); }, ms || 3200);
+}
+function errMsg(e) { return (e && e.message) ? e.message : String(e); }
+
+/* ============================================================ state */
+var S = {
+  user: null, settings: {}, sentences: [], byId: {}, topics: [], users: [],
+  topic: null, filter: 'all', search: '', currentId: null, editing: false,
+  session: null, takesCache: {}, audioCache: {}, view: 'sentences'
+};
+
+
+function buildTopics() {
+  var map = {}, order = [];
+  S.sentences.forEach(function (s) {
+    if (!map[s.topic_id]) { map[s.topic_id] = { id: s.topic_id, name: s.topic, items: [] }; order.push(s.topic_id); }
+    map[s.topic_id].items.push(s);
+  });
+  S.topics = order.map(function (k) { return map[k]; });
+}
+
+/* ============================================================ boot */
+function boot() {
+  $('login').classList.add('hidden'); $('loading').classList.remove('hidden');
+  $('loading').textContent = 'Loading the examples…';
+  return call('api_bootstrap').then(function (d) {
+  S.user = d.user; S.settings = d.settings; S.lastSession = d.lastSession || null;
+  reuseTodaysSession(); S.users = d.users; S.rootFolderUrl = d.rootFolderUrl; S.sheetUrl = d.sheetUrl;
+  S.sentences = d.sentences.map(function (s) { s.id = Number(s.id); s.rev = Number(s.rev) || 0; return s; });
+  S.sentences.forEach(function (s) { S.byId[s.id] = s; });
+  buildTopics();
+  S.topic = null;
+  $('who').textContent = d.user.email; $('signOutBtn').style.display = '';
+  $('loading').classList.add('hidden');
+  showView('sentences');
+  var first = S.sentences.filter(function (s) { return !s.rec_status || s.rec_status === 'none'; })[0] || S.sentences[0];
+  renderTopics(); renderList(); select(first.id);
+}).catch(function (e) {
+  if (TOKEN) $('loading').textContent = 'Could not load the portal: ' + errMsg(e);
+});
+}
+
+/* ============================================================ sign-in */
+function showLogin(msg) {
+  document.querySelectorAll('main > section').forEach(function (x) { x.classList.add('hidden'); });
+  $('loading').classList.add('hidden'); $('login').classList.remove('hidden');
+  $('nav').style.visibility = 'hidden'; $('who').textContent = ''; $('signOutBtn').style.display = 'none';
+  $('loginStep1').classList.remove('hidden'); $('loginStep2').classList.add('hidden');
+  $('loginEmail').value = stored('sabiri_email') || '';
+  $('loginMsg').textContent = msg || '';
+}
+$('sendCodeBtn').addEventListener('click', function () {
+  var email = $('loginEmail').value.trim().toLowerCase(), b = this;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('loginMsg').textContent = 'Enter a valid email address.'; return; }
+  b.disabled = true; $('loginMsg').textContent = 'Sending…';
+  post({ action: 'requestCode', email: email }).then(function (r) {
+    if (r.error) throw new Error(r.error);
+    store('sabiri_email', email); $('loginEmailShow').textContent = email;
+    $('loginStep1').classList.add('hidden'); $('loginStep2').classList.remove('hidden');
+    $('loginMsg').textContent = ''; $('loginCode').value = ''; $('loginCode').focus();
+  }).catch(function (e) { $('loginMsg').textContent = errMsg(e); }).then(function () { b.disabled = false; });
+});
+$('verifyBtn').addEventListener('click', function () {
+  var email = stored('sabiri_email') || $('loginEmail').value.trim().toLowerCase();
+  var code = $('loginCode').value.replace(/\D/g, ''), b = this;
+  if (code.length !== 6) { $('loginMsg').textContent = 'The code has 6 digits.'; return; }
+  b.disabled = true; $('loginMsg').textContent = 'Checking…';
+  post({ action: 'verifyCode', email: email, code: code }).then(function (r) {
+    if (r.error) throw new Error(r.error);
+    TOKEN = r.token; store('sabiri_token', TOKEN); $('loginMsg').textContent = '';
+    $('nav').style.visibility = ''; boot();
+  }).catch(function (e) { $('loginMsg').textContent = errMsg(e); }).then(function () { b.disabled = false; });
+});
+$('loginCode').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('verifyBtn').click(); });
+$('loginEmail').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') $('sendCodeBtn').click(); });
+$('backBtn').addEventListener('click', function () { showLogin(''); });
+$('signOutBtn').addEventListener('click', function () {
+  if (!confirm('Sign out of the portal on this device?')) return;
+  var t = TOKEN; TOKEN = null; store('sabiri_token', null);
+  post({ action: 'signOut', token: t }).catch(function () {}).then(function () { location.reload(); });
+});
+if (TOKEN) boot(); else showLogin('');
+
+/* ============================================================ navigation */
+$('nav').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  showView(b.getAttribute('data-view'));
+});
+function showView(v) {
+  S.view = v;
+  ['sentences', 'export', 'users', 'activity'].forEach(function (x) {
+    $('view-' + x).classList.toggle('hidden', x !== v);
+  });
+  Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('active', b.getAttribute('data-view') === v); });
+  if (v === 'export') renderExportSummary();
+  if (v === 'users') renderUsers();
+  if (v === 'activity') loadActivity();
+}
+
+/* ============================================================ topics & list */
+function renderTopics() {
+  var box = $('topicList'); box.innerHTML = '';
+  var all = { id: null, name: 'All topics', items: S.sentences };
+  [all].concat(S.topics).forEach(function (t) {
+    var checked = t.items.filter(function (s) { return s.rec_status && s.rec_status !== 'none'; }).length;
+    var appr = t.items.filter(function (s) { return s.rec_status === 'approved'; }).length;
+    var n = t.items.length;
+    box.appendChild(el('button', { class: 'topic' + (S.topic === t.id ? ' active' : ''), onclick: function () {
+      S.topic = t.id; renderTopics(); renderList();
+      if ($('topics').classList.contains('mobile')) $('topics').classList.add('collapsed');
+      var vis = visibleSentences(); if (vis.length) select(vis[0].id);
+    } }, [
+      el('div', { class: 't' }, [el('span', { text: t.name }), el('span', { class: 'n', text: checked + '/' + n + ' · ' + appr })]),
+      el('div', { class: 'bars' }, [
+        el('div', { class: 'bar' }, [el('i', { style: 'width:' + (100 * checked / n) + '%' })]),
+        el('div', { class: 'bar rec' }, [el('i', { style: 'width:' + (100 * appr / n) + '%' })])
+      ])
+    ]));
+  });
+}
+
+function matchesFilter(s) {
+  switch (S.filter) {
+    case 'norec': return s.rec_status === 'none' || !s.rec_status;
+    case 'recorded': return s.rec_status === 'recorded';
+    case 'redo': return s.rec_status === 'redo';
+    case 'approved': return s.rec_status === 'approved';
+    case 'marked': return !!s.book_mark;
+    default: return true;
+  }
+}
+function visibleSentences() {
+  var q = S.search.trim().toLowerCase();
+  return S.sentences.filter(function (s) {
+    if (S.topic && s.topic_id !== S.topic) return false;
+    if (!matchesFilter(s)) return false;
+    if (q) {
+      if (/^\d+$/.test(q)) return String(s.id) === String(Number(q));
+      return (s.romanization + ' ' + s.translation + ' ' + s.arabic + ' ' + s.gloss).toLowerCase().indexOf(q) !== -1;
+    }
+    return true;
+  });
+}
+function recIcon(s) {
+  return s.rec_status === 'approved' ? ['♪✔', 'Audio approved', 'var(--ok)'] :
+         s.rec_status === 'recorded' ? ['♪', 'Recorded, waiting for review', 'var(--accent)'] :
+         s.rec_status === 'redo' ? ['♪↻', 'Needs re-recording', 'var(--bad)'] : ['–', 'Not recorded', 'var(--muted)'];
+}
+function renderList() {
+  var vis = visibleSentences();
+  $('count').textContent = vis.length + ' of ' + S.sentences.length;
+  var box = $('list'); box.innerHTML = '';
+  vis.forEach(function (s) {
+    var ri = recIcon(s);
+    box.appendChild(el('div', { class: 'row' + (s.id === S.currentId ? ' active' : ''), 'data-id': s.id,
+      onclick: function () { select(s.id); } }, [
+      el('span', { class: 'rid', text: '(' + s.id + ')' + (s.book_mark ? ' ' + s.book_mark : '') }),
+      el('span', { class: 'rtxt', text: s.romanization }),
+      el('span', { class: 'rst' }, [
+        el('span', { class: 'st', title: ri[1], style: 'color:' + ri[2], text: ri[0] })
+      ])
+    ]));
+  });
+  var act = box.querySelector('.row.active'); if (act) act.scrollIntoView({ block: 'nearest' });
+}
+$('filter').addEventListener('change', function () { S.filter = this.value; renderList(); renderTopics(); });
+$('search').addEventListener('input', function () { S.search = this.value; renderList(); });
+$('toggleTopics').addEventListener('click', function () { $('topics').classList.toggle('collapsed'); });
+(function mobileTopics() {
+  if (window.innerWidth <= 900) {
+    $('topics').classList.add('mobile', 'collapsed'); $('toggleTopics').classList.remove('hidden');
+  }
+})();
+
+function neighbour(step) {
+  var vis = visibleSentences();
+  var i = vis.findIndex(function (s) { return s.id === S.currentId; });
+  if (i === -1) return vis[0] || null;
+  return vis[i + step] || null;
+}
+
+function select(id) {
+  if (Rec.recording) { toast('Stop the recording first.'); return; }
+  S.currentId = id; S.pending = null;
+  Array.prototype.forEach.call($('list').children, function (r) {
+    r.classList.toggle('active', Number(r.getAttribute('data-id')) === id);
+  });
+  var act = $('list').querySelector('.row.active'); if (act) act.scrollIntoView({ block: 'nearest' });
+  renderCard();
+  loadTakes(id);
+}
+
+function refreshSentence(s) {
+  s.id = Number(s.id); s.rev = Number(s.rev) || 0;
+  var old = S.byId[s.id];
+  Object.keys(s).forEach(function (k) { old[k] = s[k]; });
+  renderTopics(); renderList();
+}
+
+/* ============================================================ sentence card */
+function renderCard() {
+  var s = S.byId[S.currentId]; var card = $('card'); card.innerHTML = '';
+  if (!s) { card.appendChild(el('p', { class: 'muted', text: 'No example selected.' })); return; }
+
+  var ri = recIcon(s);
+  var head = el('div', { class: 'card-head' }, [
+    el('h2', { text: '(' + s.id + ')' }),
+    el('span', { class: 'meta', text: s.section + ' · p. ' + s.page }),
+    el('span', { class: 'badge ' + (s.rec_status === 'approved' ? 'ok' : s.rec_status === 'redo' ? 'bad' : s.rec_status === 'recorded' ? 'info' : ''), text: ri[1] })
+  ]);
+  card.appendChild(head);
+  if (s.book_mark) {
+    card.appendChild(el('div', { class: 'notice warn', text: 'Marked in the book as ' + s.book_mark +
+      ' (' + markMeaning(s.book_mark) + '). Record it as written; it is flagged in the file details and the manifest.' }));
+  }
+  var fields = [['arabic', 'Arabo-Persian'], ['romanization', 'Romanization'], ['gloss', 'Gloss'], ['translation', 'Translation']];
+  fields.forEach(function (f) {
+    if (f[0] === 'gloss' && !s.gloss) return;
+    var cls = 'val' + (f[0] === 'arabic' ? ' arabic' : f[0] === 'romanization' ? ' roman' : '');
+    var attrs = { class: cls, text: s[f[0]] || '—' };
+    if (f[0] === 'arabic') { attrs.dir = 'rtl'; attrs.lang = 'ur'; }
+    card.appendChild(el('div', { class: 'field' }, [el('div', { class: 'lab', text: f[1] }), el('div', attrs)]));
+  });
+  var acts = el('div', { class: 'actions' });
+  acts.appendChild(el('span', { style: 'flex:1' }));
+  var prev = neighbour(-1), next = neighbour(1);
+  acts.appendChild(el('button', { text: '← Previous', disabled: !prev, onclick: function () { if (prev) select(prev.id); } }));
+  acts.appendChild(el('button', { text: 'Next →', disabled: !next, onclick: function () { if (next) select(next.id); } }));
+  card.appendChild(acts);
+  card.appendChild(el('p', { class: 'meta keyhint', html: 'Keys: <kbd>←</kbd> <kbd>→</kbd> previous / next, <kbd>R</kbd> start or stop recording.' }));
+
+  // recording + takes
+  var split = el('div', { class: 'split' }, [renderRecorderBox(s), el('div', { class: 'takes rec-box', id: 'takesBox' }, [el('h3', { text: 'Takes' }), el('p', { class: 'meta', text: 'Loading…' })])]);
+  card.appendChild(split);
+  if (S.takesCache[s.id]) renderTakes(s.id);
+}
+
+function markMeaning(m) {
+  if (m.indexOf('*') !== -1 && m.indexOf('?') !== -1) return 'ungrammatical or doubtful';
+  if (m.indexOf('*') !== -1) return 'ungrammatical or not accepted';
+  if (m === '??') return 'very questionable';
+  if (m === '?') return 'questionable';
+  return 'see book';
+}
+
+/* ============================================================ recorder UI */
+var variantChoice = 'spoken';
+function renderRecorderBox(s) {
+  var box = el('div', { class: 'rec-box', id: 'recBox' });
+  box.appendChild(el('h3', { text: 'Record' }));
+  if (s.id === 679) {
+    var vbox = el('div', { class: 'actions', style: 'margin-top:0;margin-bottom:8px' });
+    ['spoken', 'sung'].forEach(function (v) {
+      var r = el('input', { type: 'radio', name: 'variant', value: v, style: 'width:auto' });
+      if (variantChoice === v) r.checked = true;
+      r.addEventListener('change', function () { variantChoice = v; });
+      vbox.appendChild(el('label', { style: 'margin:0;display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink)' }, [r, v === 'spoken' ? 'Spoken' : 'Sung']));
+    });
+    box.appendChild(el('p', { class: 'meta', text: 'This folk song can be recorded spoken, sung, or both. The sung version is saved as 0679' + (S.settings.sung_suffix || '_sung') + '.mp3.' }));
+    box.appendChild(vbox);
+  }
+  if (!S.session) {
+    box.appendChild(el('p', { class: 'meta', text: S.lastSession ? 'Each recording day starts with a 4-second room check and the reference sentence. Your recording details are already saved.' :
+      'The first time, you enter your recording details once. After that, each recording day starts with a 4-second room check and the reference sentence.' }));
+    box.appendChild(el('button', { class: 'primary', text: 'Start recording session', onclick: function () { openSessionWizard(false); } }));
+    return box;
+  }
+  box.appendChild(el('p', { class: 'meta' }, ['Today\'s session · ' + (S.session.dialect || '') + ' · ' + (S.session.device || '') + ' · ',
+    el('a', { href: '#', text: 'new room check', onclick: function (e) { e.preventDefault(); S.session = null; openSessionWizard(); } })]));
+  var btn = el('button', { class: 'recbtn' + (Rec.recording ? ' stop' : ''), id: 'recBtn', text: Rec.recording ? '■ Stop' : '● Record', onclick: toggleRecord });
+  box.appendChild(btn);
+  box.appendChild(el('div', { class: 'meter' }, [el('i', { id: 'meterBar' })]));
+  box.appendChild(el('div', { class: 'meter-lab' }, [el('span', { id: 'recTime', text: '0.0 s' }), el('span', { id: 'meterDb', text: '' })]));
+  box.appendChild(el('div', { id: 'preview' }));
+  if (S.pending && S.pending.id === s.id) renderPreview();
+  return box;
+}
+
+function toggleRecord() {
+  if (!S.session) { openSessionWizard(); return; }
+  if (Rec.recording) stopAndProcess();
+  else startRecording();
+}
+
+function startRecording() {
+  S.pending = null; var pv = $('preview'); if (pv) pv.innerHTML = '';
+  Rec.ensure().then(function () {
+    Rec.start();
+    var b = $('recBtn'); if (b) { b.textContent = '■ Stop'; b.classList.add('stop'); }
+    var t0 = Date.now();
+    clearInterval(S.recTimer);
+    S.recTimer = setInterval(function () { var t = $('recTime'); if (t) t.textContent = ((Date.now() - t0) / 1000).toFixed(1) + ' s'; }, 100);
+  }).catch(function (e) { showMicProblem(e); });
+}
+
+function stopAndProcess() {
+  clearInterval(S.recTimer);
+  var raw = Rec.stop();
+  var b = $('recBtn'); if (b) { b.textContent = '● Record'; b.classList.remove('stop'); }
+  var s = S.byId[S.currentId];
+  var pv = $('preview'); if (pv) pv.innerHTML = '<p class="meta">Processing…</p>';
+  var variant = s.id === 679 ? variantChoice : 'spoken';
+  AudioDSP.processTake(raw.samples, raw.sampleRate, S.settings, S.session.noise_db).then(function (res) {
+    var tags = tagsFor(s, variant);
+    var mp3 = AudioDSP.encodeMp3(res.processed, 48000, Number(S.settings.mp3_kbps) || 320, tags);
+    var wav = AudioDSP.encodeWav24(res.master, 48000);
+    S.pending = { id: s.id, variant: variant, res: res, mp3: mp3, wav: wav };
+    renderPreview();
+  }).catch(function (e) {
+    if (pv) pv.innerHTML = '';
+    toast('Could not process the recording: ' + errMsg(e), 7000);
+  });
+}
+
+function tagsFor(s, variant) {
+  var who = S.session.speaker_name || S.user.email;
+  var comment = s.section + ' · p. ' + s.page;
+  if (s.book_mark) comment += ' · marked ' + s.book_mark + ' in the book (' + markMeaning(s.book_mark) + ')';
+  if (variant === 'sung') comment += ' · sung version';
+  if (S.session.dialect) comment += ' · dialect: ' + S.session.dialect;
+  return {
+    title: pad4(s.id) + (s.book_mark ? ' ' + s.book_mark : '') + ' ' + s.romanization,
+    artist: who, album: 'An Essential Grammar of Purgi: examples', track: String(s.id),
+    comment: comment, lyrics: s.arabic + '\n' + s.romanization + '\n' + s.translation
+  };
+}
+
+function renderPreview() {
+  var pv = $('preview'); if (!pv) return; pv.innerHTML = '';
+  var p = S.pending, st = p.res.stats;
+  var url = URL.createObjectURL(new Blob([p.mp3], { type: 'audio/mpeg' }));
+  pv.appendChild(el('audio', { controls: true, src: url }));
+  var stats = el('div', { class: 'stats' }, [
+    el('span', { class: 'badge', text: st.speech_s.toFixed(1) + ' s speech' }),
+    el('span', { class: 'badge', text: 'raw peak ' + fmtDb(st.raw_peak_db) + ' dB' }),
+    el('span', { class: 'badge', text: 'levelled ' + fmtDb(st.lufs) + ' LUFS' })
+  ]);
+  pv.appendChild(stats);
+  st.warnings.forEach(function (w) { pv.appendChild(el('div', { class: 'notice ' + w.level, text: w.text })); });
+  pv.appendChild(el('div', { class: 'actions' }, [
+    el('button', { class: 'ok', id: 'saveTakeBtn', text: 'Save take', onclick: saveTake }),
+    el('button', { text: 'Discard', onclick: function () { S.pending = null; pv.innerHTML = ''; } })
+  ]));
+}
+
+function saveTake() {
+  var p = S.pending; if (!p) return;
+  var btn = $('saveTakeBtn'); if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  var st = p.res.stats;
+  var meta = { id: p.id, variant: p.variant, session_id: S.session.session_id, duration_s: Math.round(st.duration_s * 100) / 100,
+    peak_db: Math.round(st.peak_db * 10) / 10, lufs: Math.round(st.lufs * 10) / 10, noise_db: S.session.noise_db,
+    clipped: st.clipped, sample_rate: 48000 };
+  call('api_saveTake', meta, AudioDSP.toBase64(p.wav), AudioDSP.toBase64(p.mp3)).then(function (r) {
+    if (r.sentence) refreshSentence(r.sentence);
+    S.audioCache[r.take.mp3_file_id] = URL.createObjectURL(new Blob([p.mp3], { type: 'audio/mpeg' }));
+    S.pending = null;
+    toast('Take saved for (' + p.id + ').');
+    if (p.id === S.currentId) { renderCard(); }
+    loadTakes(p.id);
+  }).catch(function (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Save take'; }
+    toast('Could not save the take: ' + errMsg(e), 7000);
+  });
+}
+
+/* ============================================================ takes */
+function loadTakes(id) {
+  call('api_listTakes', id).then(function (takes) {
+    S.takesCache[id] = takes;
+    if (id === S.currentId) renderTakes(id);
+  }).catch(function (e) {
+    var b = $('takesBox'); if (b) b.innerHTML = '<h3>Takes</h3><p class="meta">Could not load takes: ' + errMsg(e) + '</p>';
+  });
+}
+function statusBadge(st) {
+  var m = { approved: ['ok', 'Approved'], pending: ['info', 'Waiting for review'], rejected: ['bad', 'Re-record'], replaced: ['', 'Replaced'] }[st] || ['', st];
+  return el('span', { class: 'badge ' + m[0], text: m[1] });
+}
+function renderTakes(id) {
+  var box = $('takesBox'); if (!box) return;
+  var takes = S.takesCache[id] || [];
+  box.innerHTML = '';
+  box.appendChild(el('h3', { text: 'Takes' + (takes.length ? ' (' + takes.length + ')' : '') }));
+  if (!takes.length) { box.appendChild(el('p', { class: 'meta', text: 'No recordings yet.' })); return; }
+  takes.forEach(function (t) {
+    var player = el('div', { style: 'grid-column:1/-1' });
+    var play = el('button', { class: 'small', text: '▶ Play', onclick: function () { playTake(t, player, play); } });
+    var tb = el('div', { class: 'tb' });
+    if (t.status !== 'approved') tb.appendChild(el('button', { class: 'small ok', text: 'Approve', onclick: function () { review(t, 'approved'); } }));
+    if (t.status !== 'rejected') tb.appendChild(el('button', { class: 'small danger', text: 'Needs re-recording', onclick: function () { review(t, 'rejected'); } }));
+    if (t.status === 'approved' || t.status === 'rejected') tb.appendChild(el('button', { class: 'small', text: 'Undo', onclick: function () { review(t, 'pending'); } }));
+    box.appendChild(el('div', { class: 'take' }, [
+      el('div', {}, [play]),
+      el('div', {}, [
+        el('div', {}, [statusBadge(t.status), ' ', t.variant === 'sung' ? el('span', { class: 'badge warn', text: 'Sung' }) : null,
+          t.clipped === true || t.clipped === 'TRUE' ? el('span', { class: 'badge bad', text: 'Clipped' }) : null]),
+        el('div', { class: 'meta', text: fmtDate(t.created_at) + ' · ' + t.speaker + ' · ' + Number(t.duration_s).toFixed(1) + ' s' +
+          (t.reviewed_by ? ' · reviewed by ' + t.reviewed_by : '') }),
+        String(t.romanization_at_recording) !== String(S.byId[id].romanization) && t.romanization_at_recording ?
+          el('div', { class: 'notice warn', text: 'The text was changed after this take was recorded. Recorded text: ' + t.romanization_at_recording }) : null
+      ]),
+      el('div', { style: 'grid-column:1/-1' }, [tb]),
+      player
+    ]));
+  });
+}
+function playTake(t, holder, btn) {
+  var go = function (url) {
+    holder.innerHTML = '';
+    var a = el('audio', { controls: true, src: url }); holder.appendChild(a); a.play().catch(function () {});
+  };
+  if (S.audioCache[t.mp3_file_id]) return go(S.audioCache[t.mp3_file_id]);
+  btn.disabled = true; btn.textContent = 'Loading…';
+  call('api_getAudio', t.mp3_file_id).then(function (r) {
+    var bytes = AudioDSP.fromBase64(r.b64);
+    var url = URL.createObjectURL(new Blob([bytes], { type: r.mime || 'audio/mpeg' }));
+    S.audioCache[t.mp3_file_id] = url; btn.disabled = false; btn.textContent = '▶ Play'; go(url);
+  }).catch(function (e) { btn.disabled = false; btn.textContent = '▶ Play'; toast(errMsg(e), 6000); });
+}
+function review(t, status) {
+  call('api_reviewTake', t.take_id, status).then(function (r) {
+    refreshSentence(r.sentence);
+    S.takesCache[t.id] = r.takes.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+    renderTakes(Number(t.id));
+    toast(status === 'approved' ? 'Take approved.' : status === 'rejected' ? 'Marked for re-recording.' : 'Review undone.');
+  }).catch(function (e) { toast(errMsg(e), 6000); });
+}
+
+/* ============================================================ microphone problems */
+function micProblem(e) {
+  var name = (e && e.name) || '', msg = (e && e.message) || String(e);
+  var policyOff = false;
+  try { policyOff = !!(document.featurePolicy && !document.featurePolicy.allowsFeature('microphone')); } catch (x) {}
+  var p = Promise.resolve('unknown');
+  try { if (navigator.permissions) p = navigator.permissions.query({ name: 'microphone' }).then(function (r) { return r.state; }, function () { return 'unknown'; }); } catch (x) {}
+  return p.then(function (state) {
+    var help;
+    if (name === 'NotAllowedError' && /system/i.test(msg)) help = 'Your computer is blocking the browser from using the microphone. On Windows: Settings → Privacy & security → Microphone → turn on "Let desktop apps access your microphone". On a Mac: System Settings → Privacy & Security → Microphone → allow Chrome. Then reload this page.';
+    else if (name === 'NotAllowedError' && policyOff) help = 'Google\'s page wrapper is not passing microphone access to the portal (policy). Please tell the developer; this needs a change to how the recorder is hosted.';
+    else if (name === 'NotAllowedError' && state === 'denied') help = 'The microphone is blocked for this site in the browser. Click the icon at the left end of the address bar → Site settings → Microphone → Allow. Also check chrome://settings/content/microphone that script.google.com and googleusercontent.com are not in the "Not allowed" list. Then reload.';
+    else if (name === 'NotAllowedError') help = 'The browser refused the microphone without asking. Click the icon at the left end of the address bar → Site settings → Microphone → Allow, then reload. If that does not help, check chrome://settings/content/microphone.';
+    else if (name === 'NotFoundError') help = 'No microphone was found. Plug one in, or check that the device has a working microphone.';
+    else if (name === 'NotReadableError') help = 'The microphone is being used by another app (for example a call or another recorder). Close that app and try again.';
+    else help = 'The microphone could not be started.';
+    return help + '\n\nTechnical details: ' + name + ': ' + msg + ' · permission=' + state + ' · policy=' + (policyOff ? 'blocked' : 'allowed');
+  });
+}
+function showMicProblem(e) {
+  micProblem(e).then(function (text) {
+    var root = $('modalRoot');
+    var m = el('div', { class: 'modal' }, [el('h2', { text: 'Microphone not available' }),
+      el('p', { style: 'white-space:pre-wrap', text: text }),
+      el('div', { class: 'actions' }, [el('button', { class: 'primary', text: 'Close', onclick: function () { root.innerHTML = ''; } })])]);
+    root.innerHTML = ''; root.appendChild(el('div', { class: 'modal-bg' }, [m]));
+  });
+}
+
+/* Recording details are asked once per person; the room check and reference
+   sentence once per day. */
+function todayKey(d) { var x = d ? new Date(d) : new Date(); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); }
+function reuseTodaysSession() {
+  var l = S.lastSession;
+  if (l && l.ref_take_id && todayKey(l.started_at) === todayKey()) {
+    S.session = { session_id: l.session_id, speaker_name: l.speaker_name, dialect: l.dialect, device: l.device,
+      room: l.room, distance: l.distance, notes: l.notes, noise_db: Number(l.noise_db) };
+  }
+}
+
+/* ============================================================ session wizard */
+function openSessionWizard(editDetails) {
+  var ref = S.byId[Number(S.settings.reference_id) || 5] || S.sentences[0];
+  var l = S.lastSession;
+  var known = l ? { speaker_name: l.speaker_name || '', dialect: l.dialect || '', device: l.device || '', room: l.room || '',
+    distance: l.distance || '', notes: l.notes || '' } : null;
+  var state = { step: known && known.device && !editDetails ? 2 : 1, noise_db: null, refRes: null, info: known || {} };
+  var root = $('modalRoot');
+  function close() { Rec.stopMeter(); root.innerHTML = ''; }
+  function render() {
+    root.innerHTML = '';
+    var m = el('div', { class: 'modal' });
+    m.appendChild(el('h2', { text: 'Start a recording session' }));
+    m.appendChild(el('div', { class: 'steps' }, [1, 2, 3].map(function (i) { return el('span', { class: i <= state.step ? 'on' : '' }); })));
+    if (state.step === 1) stepInfo(m);
+    if (state.step === 2) stepRoom(m);
+    if (state.step === 3) stepRef(m);
+    root.appendChild(el('div', { class: 'modal-bg' }, [m]));
+  }
+  function stepInfo(m) {
+    m.appendChild(el('p', { class: 'meta', text: 'Use the same device, room and distance for every session, so all 776 files sound alike.' }));
+    var name = el('input', { id: 'sw_name', value: state.info.speaker_name || (S.user.name || '') });
+    var dialect = el('select', { id: 'sw_dialect' }, ['Kargil', 'Suru valley', 'Eastern Purgi (Sod, Chiktan)', 'Drass', 'Other'].map(function (d) { return el('option', { text: d }); }));
+    var device = el('input', { id: 'sw_device', placeholder: 'e.g. Samsung A54 phone, or Dell laptop', value: state.info.device || '' });
+    var room = el('input', { id: 'sw_room', placeholder: 'e.g. study room at home, door closed', value: state.info.room || '' });
+    var dist = el('select', { id: 'sw_dist' }, ['about 20 cm', 'about 30 cm', 'about 50 cm', 'other'].map(function (d) { return el('option', { text: d }); }));
+    var notes = el('input', { id: 'sw_notes', value: state.info.notes || '' });
+    if (state.info.dialect) dialect.value = state.info.dialect;
+    if (state.info.distance) dist.value = state.info.distance;
+    m.appendChild(el('div', { class: 'grid2' }, [
+      el('div', {}, [el('label', { text: 'Speaker name' }), name]),
+      el('div', {}, [el('label', { text: 'Dialect' }), dialect]),
+      el('div', {}, [el('label', { text: 'Device' }), device]),
+      el('div', {}, [el('label', { text: 'Microphone distance from mouth' }), dist])
+    ]));
+    m.appendChild(el('label', { text: 'Room' })); m.appendChild(room);
+    m.appendChild(el('label', { text: 'Notes (optional)' })); m.appendChild(notes);
+    m.appendChild(el('div', { class: 'notice info', text: 'Tips: phone on a stand, not in the hand. Do Not Disturb on. Soft furnishings help; avoid an empty, echoing room. Fans and AC off.' }));
+    m.appendChild(el('div', { class: 'actions' }, [
+      el('button', { class: 'primary', text: 'Next: room check', onclick: function () {
+        state.info = { speaker_name: name.value.trim(), dialect: dialect.value, device: device.value.trim(),
+          room: room.value.trim(), distance: dist.value, notes: notes.value.trim() };
+        if (!state.info.device) { toast('Please name the device you are recording with.'); return; }
+        Rec.ensure().then(function () { state.step = 2; render(); })
+          .catch(function (e) { root.innerHTML = ''; showMicProblem(e); });
+      } }),
+      el('button', { text: 'Cancel', onclick: close })
+    ]));
+  }
+  function stepRoom(m) {
+    if (!Rec.stream) Rec.ensure().catch(function (e) { root.innerHTML = ''; showMicProblem(e); });
+    m.appendChild(el('p', { text: 'Room check: stay completely silent for 4 seconds while the portal measures the background noise.' }));
+    var out = el('div', { class: 'center', style: 'margin:14px 0' }, [el('div', { class: 'big', id: 'sw_noise', text: state.noise_db == null ? '–' : fmtDb(state.noise_db) + ' dB' }),
+      el('div', { class: 'meta', text: 'background noise' })]);
+    m.appendChild(out);
+    var verdict = el('div', { id: 'sw_verdict' }); m.appendChild(verdict);
+    if (state.noise_db != null) showNoiseVerdict(verdict, state.noise_db);
+    var startBtn = el('button', { class: 'primary', text: state.noise_db == null ? 'Measure (stay silent)' : 'Measure again', onclick: function () {
+      startBtn.disabled = true; startBtn.textContent = 'Measuring… stay silent';
+      Rec.measureNoise(4).then(function (db) {
+        state.noise_db = db; render();
+      }).catch(function (e) { toast(errMsg(e)); startBtn.disabled = false; });
+    } });
+    m.appendChild(el('div', { class: 'actions' }, [startBtn,
+      el('button', { text: 'Next: reference sentence', disabled: state.noise_db == null, onclick: function () { state.step = 3; render(); } }),
+      el('button', { text: state.info.device ? 'Change details' : 'Back', onclick: function () { state.step = 1; render(); } })
+    ]));
+    if (state.info.device) m.insertBefore(el('p', { class: 'meta', text: 'Recording as ' + (state.info.speaker_name || S.user.email) + ' · ' +
+      state.info.dialect + ' · ' + state.info.device + ' · ' + (state.info.room || '') + ' · ' + (state.info.distance || '') }), m.children[2]);
+  }
+  function showNoiseVerdict(box, db) {
+    var warnAt = Number(S.settings.noise_warn_db) || -50;
+    var v = db < warnAt - 10 ? ['ok', 'Quiet room. Good.'] :
+            db < warnAt ? ['warn', 'Acceptable, but a quieter room would be better. Check for fans, traffic or a humming fridge.'] :
+            ['bad', 'Too noisy for clean recordings. Find a quieter room, close windows and doors, or switch off fans, then measure again.'];
+    box.appendChild(el('div', { class: 'notice ' + v[0], text: v[1] }));
+  }
+  function stepRef(m) {
+    m.appendChild(el('p', { text: 'Reference sentence: read this example at your normal speaking voice. It is recorded at the start of every session, so sessions can be compared later.' }));
+    m.appendChild(el('div', { class: 'arabic', text: ref.arabic }));
+    m.appendChild(el('div', { class: 'roman', text: '(' + ref.id + ') ' + ref.romanization }));
+    m.appendChild(el('div', { class: 'meta', text: ref.translation }));
+    var btn = el('button', { class: 'recbtn' + (Rec.recording ? ' stop' : ''), style: 'margin-top:12px', text: Rec.recording ? '■ Stop' : '● Record reference' });
+    m.appendChild(btn);
+    m.appendChild(el('div', { class: 'meter' }, [el('i', { id: 'meterBar' })]));
+    m.appendChild(el('div', { class: 'meter-lab' }, [el('span', { text: '' }), el('span', { id: 'meterDb', text: '' })]));
+    var res = el('div', {}); m.appendChild(res);
+    if (state.refRes) {
+      var st = state.refRes.stats;
+      res.appendChild(el('audio', { controls: true, src: URL.createObjectURL(new Blob([state.refMp3], { type: 'audio/mpeg' })) }));
+      res.appendChild(el('div', { class: 'stats' }, [
+        el('span', { class: 'badge', text: 'speech loudness ' + fmtDb(st.raw_lufs) + ' LUFS' }),
+        el('span', { class: 'badge', text: 'raw peak ' + fmtDb(st.raw_peak_db) + ' dB' })]));
+      st.warnings.forEach(function (w) { res.appendChild(el('div', { class: 'notice ' + w.level, text: w.text })); });
+      if (!st.warnings.some(function (w) { return w.level === 'bad'; })) res.appendChild(el('div', { class: 'notice ok', text: 'Level and distance look good.' }));
+    }
+    Rec.startMeter();
+    btn.addEventListener('click', function () {
+      if (!Rec.recording) { Rec.start(); btn.textContent = '■ Stop'; btn.classList.add('stop'); return; }
+      var raw = Rec.stop(); btn.disabled = true; btn.textContent = 'Processing…';
+      AudioDSP.processTake(raw.samples, raw.sampleRate, S.settings, state.noise_db).then(function (r) {
+        state.refRes = r;
+        state.refMp3 = AudioDSP.encodeMp3(r.processed, 48000, Number(S.settings.mp3_kbps) || 320, null);
+        state.refWav = AudioDSP.encodeWav24(r.master, 48000);
+        render();
+      }).catch(function (e) { toast(errMsg(e)); render(); });
+    });
+    var saveBtn = el('button', { class: 'primary', text: 'Save and start recording', disabled: !state.refRes, onclick: function () {
+      saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+      var info = Object.assign({}, state.info, { noise_db: Math.round(state.noise_db * 10) / 10 });
+      call('api_startSession', info).then(function (r) {
+        S.session = Object.assign({ session_id: r.session_id }, info);
+        S.lastSession = Object.assign({ session_id: r.session_id, started_at: new Date().toISOString(), ref_take_id: 'pending' }, info);
+        var st = state.refRes.stats;
+        return call('api_saveTake', { id: ref.id, reference: true, session_id: r.session_id, duration_s: Math.round(st.duration_s * 100) / 100,
+          peak_db: Math.round(st.raw_peak_db * 10) / 10, lufs: Math.round(st.raw_lufs * 10) / 10, noise_db: info.noise_db,
+          clipped: st.clipped, sample_rate: 48000 }, AudioDSP.toBase64(state.refWav), null);
+      }).then(function () {
+        close(); toast('Session started. You can record now.'); renderCard();
+      }).catch(function (e) { saveBtn.disabled = false; saveBtn.textContent = 'Save and start recording'; toast(errMsg(e), 7000); });
+    } });
+    m.appendChild(el('div', { class: 'actions' }, [saveBtn,
+      el('button', { text: 'Back', onclick: function () { if (Rec.recording) Rec.stop(); state.step = 2; render(); } }),
+      el('button', { text: 'Cancel', onclick: function () { if (Rec.recording) Rec.stop(); close(); } })]));
+  }
+  render();
+}
+
+/* ============================================================ keyboard */
+document.addEventListener('keydown', function (e) {
+  if (S.view !== 'sentences' || $('modalRoot').children.length) return;
+  var tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.key === 'ArrowRight') { var n = neighbour(1); if (n) select(n.id); }
+  else if (e.key === 'ArrowLeft') { var p = neighbour(-1); if (p) select(p.id); }
+  else if (e.key === 'r' || e.key === 'R') { if (S.session) { e.preventDefault(); toggleRecord(); } }
+});
+
+/* ============================================================ export */
+function renderExportSummary() {
+  var appr = 0, rec = 0, none = 0;
+  S.sentences.forEach(function (s) {
+    if (s.rec_status === 'approved') appr++; else if (s.rec_status === 'recorded' || s.rec_status === 'redo') rec++; else none++;
+  });
+  var box = $('exportSummary'); box.innerHTML = '';
+  box.appendChild(el('span', { class: 'badge ok', text: appr + ' approved' }));
+  box.appendChild(el('span', { class: 'badge info', text: rec + ' recorded, not approved' }));
+  box.appendChild(el('span', { class: 'badge', text: none + ' not recorded' }));
+}
+$('exportBtn').addEventListener('click', function () {
+  var btn = this; btn.disabled = true;
+  $('exportProgress').classList.remove('hidden'); $('exportBar').style.width = '0';
+  $('exportMsg').textContent = 'Preparing…';
+  call('api_exportStart', { useLatest: $('useLatest').checked }).then(function (st) {
+    if (!st.total) { $('exportMsg').textContent = 'There are no takes to export yet.'; btn.disabled = false; return; }
+    var step = function () {
+      return call('api_exportChunk', st.exportKey).then(function (r) {
+        $('exportBar').style.width = (100 * r.done / r.total) + '%';
+        $('exportMsg').textContent = 'Copied ' + r.done + ' of ' + r.total + ' files…';
+        if (!r.finished) return step();
+        $('exportMsg').innerHTML = '';
+        $('exportMsg').appendChild(el('span', { text: 'Done: ' + r.total + ' files and manifest.csv. ' }));
+        $('exportMsg').appendChild(el('a', { href: st.folderUrl, target: '_blank', text: 'Open the export folder in Drive' }));
+        if (st.missing && st.missing.length) $('exportMsg').appendChild(el('div', { class: 'notice warn', text: st.missing.length + ' examples have no recording yet and are not in this export.' }));
+        btn.disabled = false;
+      });
+    };
+    return step();
+  }).catch(function (e) { $('exportMsg').textContent = 'Export failed: ' + errMsg(e); btn.disabled = false; });
+});
+
+/* ============================================================ users */
+function renderUsers() {
+  var tb = $('userRows'); tb.innerHTML = '';
+  S.users.forEach(function (u) {
+    tb.appendChild(el('tr', {}, [
+      el('td', { text: u.email }), el('td', { text: u.name || '' }), el('td', { text: u.role }),
+      el('td', {}, [el('span', { class: 'badge ' + (u.active ? 'ok' : ''), text: u.active ? 'Active' : 'Removed' })])
+    ]));
+  });
+}
+/* ============================================================ activity */
+function loadActivity() {
+  var box = $('activityTable'); box.innerHTML = '<p class="meta">Loading…</p>';
+  call('api_history', null).then(function (rows) {
+    box.innerHTML = '';
+    if (!rows.length) { box.appendChild(el('p', { class: 'meta', text: 'Nothing yet.' })); return; }
+    var t = el('table', {}, [el('thead', {}, [el('tr', {}, ['When', 'Who', 'Example', 'Action', 'Detail'].map(function (h) { return el('th', { text: h }); }))])]);
+    var body = el('tbody');
+    rows.forEach(function (h) {
+      var detail = h.action === 'edit' ? h.field + ': ' + h.old_value + ' → ' + h.new_value : (h.new_value || h.field || '');
+      body.appendChild(el('tr', {}, [el('td', { text: fmtDate(h.at) }), el('td', { text: h.email }),
+        el('td', {}, [h.id !== '' ? el('a', { href: '#', text: '(' + h.id + ')', onclick: function (e) { e.preventDefault(); showView('sentences'); S.topic = null; S.filter = 'all'; $('filter').value = 'all'; renderTopics(); renderList(); select(Number(h.id)); } }) : null]),
+        el('td', { text: h.action }), el('td', { text: String(detail).slice(0, 200) })]));
+    });
+    t.appendChild(body); box.appendChild(t);
+  }).catch(function (e) { box.textContent = errMsg(e); });
+}
+
+/* ============================================================ microphone */
+var Rec = {
+  ctx: null, stream: null, source: null, proc: null, analyser: null,
+  recording: false, chunks: [], tap: null, meterOn: false,
+  ensure: function () {
+    var self = this;
+    if (self.stream && self.ctx) return self.ctx.state === 'suspended' ? self.ctx.resume() : Promise.resolve();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('this browser cannot record audio'));
+    return navigator.mediaDevices.getUserMedia({ audio: {
+      echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+      channelCount: 1, sampleRate: 48000 } }).then(function (stream) {
+      self.stream = stream;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      try { self.ctx = new AC({ sampleRate: 48000 }); } catch (e) { self.ctx = new AC(); }
+      self.source = self.ctx.createMediaStreamSource(stream);
+      self.analyser = self.ctx.createAnalyser(); self.analyser.fftSize = 2048;
+      self.proc = self.ctx.createScriptProcessor(4096, 1, 1);
+      self.proc.onaudioprocess = function (ev) {
+        var d = ev.inputBuffer.getChannelData(0);
+        if (self.recording) self.chunks.push(new Float32Array(d));
+        if (self.tap) self.tap(d);
+      };
+      var mute = self.ctx.createGain(); mute.gain.value = 0;
+      self.source.connect(self.analyser);
+      self.source.connect(self.proc); self.proc.connect(mute); mute.connect(self.ctx.destination);
+      self.startMeter();
+      return self.ctx.resume();
+    });
+  },
+  start: function () { this.chunks = []; this.recording = true; this.startMeter(); },
+  stop: function () {
+    this.recording = false;
+    var n = 0; this.chunks.forEach(function (c) { n += c.length; });
+    var out = new Float32Array(n), o = 0;
+    this.chunks.forEach(function (c) { out.set(c, o); o += c.length; });
+    this.chunks = [];
+    return { samples: out, sampleRate: this.ctx.sampleRate };
+  },
+  measureNoise: function (seconds) {
+    var self = this;
+    return self.ensure().then(function () {
+      return new Promise(function (resolve) {
+        var buf = [], need = seconds * self.ctx.sampleRate, got = 0;
+        var t0 = Date.now();
+        self.tap = function (d) {
+          if (Date.now() - t0 < 500) return; // ignore the click of the button
+          buf.push(new Float32Array(d)); got += d.length;
+          var live = $('sw_noise'); if (live) live.textContent = Math.max(0, seconds - got / self.ctx.sampleRate).toFixed(1) + ' s';
+          if (got >= need) {
+            self.tap = null;
+            var all = new Float32Array(got), o = 0; buf.forEach(function (c) { all.set(c, o); o += c.length; });
+            resolve(AudioDSP.noiseFloorDb(AudioDSP.removeDC(all), self.ctx.sampleRate));
+          }
+        };
+      });
+    });
+  },
+  startMeter: function () {
+    var self = this; if (self.meterOn || !self.analyser) return; self.meterOn = true;
+    var data = new Float32Array(self.analyser.fftSize);
+    var tick = function () {
+      if (!self.meterOn) return;
+      self.analyser.getFloatTimeDomainData(data);
+      var pk = 0; for (var i = 0; i < data.length; i++) { var a = Math.abs(data[i]); if (a > pk) pk = a; }
+      var db = pk > 0 ? 20 * Math.log10(pk) : -120;
+      var bar = $('meterBar'); if (bar) bar.style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + '%';
+      var lab = $('meterDb'); if (lab) lab.textContent = (db < -59 ? '< -60' : db.toFixed(0)) + ' dB' + (db > -1 ? '  too loud!' : '');
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  },
+  stopMeter: function () { this.meterOn = false; }
+};
+
+/* ============================================================ audio processing */
+var AudioDSP = (function () {
+  function removeDC(x) {
+    var m = 0; for (var i = 0; i < x.length; i++) m += x[i]; m /= (x.length || 1);
+    var y = new Float32Array(x.length); for (var j = 0; j < x.length; j++) y[j] = x[j] - m; return y;
+  }
+  function peakDb(x) { var p = 0; for (var i = 0; i < x.length; i++) { var a = Math.abs(x[i]); if (a > p) p = a; } return p > 0 ? 20 * Math.log10(p) : -120; }
+  function frameDb(x, sr, ms) {
+    var n = Math.max(1, Math.round(sr * ms / 1000)), out = [];
+    for (var i = 0; i + n <= x.length; i += n) {
+      var s = 0; for (var j = i; j < i + n; j++) s += x[j] * x[j];
+      out.push(s > 0 ? 10 * Math.log10(s / n) : -120);
+    }
+    return out;
+  }
+  function percentile(arr, p) { var a = arr.slice().sort(function (u, v) { return u - v; }); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : -120; }
+  function noiseFloorDb(x, sr) { return percentile(frameDb(x, sr, 50), 0.5); }
+
+  function resample(x, sr, target) {
+    if (sr === target) return Promise.resolve(x);
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var len = Math.ceil(x.length * target / sr);
+    var off = new OAC(1, len, target);
+    var buf = off.createBuffer(1, x.length, sr); buf.getChannelData(0).set(x);
+    var src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+    return off.startRendering().then(function (b) { return new Float32Array(b.getChannelData(0)); });
+  }
+
+  // ITU-R BS.1770 K-weighting and gated integrated loudness (mono).
+  function biquad(x, b0, b1, b2, a1, a2) {
+    var y = new Float32Array(x.length), x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (var i = 0; i < x.length; i++) {
+      var v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+    }
+    return y;
+  }
+  function kWeight(x, fs) {
+    var G = 3.999843853973347, f0 = 1681.974450955533, Q = 0.7071752369554196;
+    var K = Math.tan(Math.PI * f0 / fs), Vh = Math.pow(10, G / 20), Vb = Math.pow(Vh, 0.4996667741545416);
+    var a0 = 1 + K / Q + K * K;
+    var y = biquad(x, (Vh + Vb * K / Q + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q + K * K) / a0,
+      2 * (K * K - 1) / a0, (1 - K / Q + K * K) / a0);
+    f0 = 38.13547087602444; Q = 0.5003270373238773; K = Math.tan(Math.PI * f0 / fs);
+    var d = 1 + K / Q + K * K;
+    return biquad(y, 1, -2, 1, 2 * (K * K - 1) / d, (1 - K / Q + K * K) / d);
+  }
+  function lufs(x, fs) {
+    if (!x.length) return -70;
+    var y = kWeight(x, fs);
+    var block = Math.round(0.4 * fs), step = Math.round(0.1 * fs), z = [];
+    if (y.length < block) {
+      var s0 = 0; for (var i = 0; i < y.length; i++) s0 += y[i] * y[i]; z.push(s0 / y.length);
+    } else {
+      for (var st = 0; st + block <= y.length; st += step) {
+        var s = 0; for (var j = st; j < st + block; j++) s += y[j] * y[j]; z.push(s / block);
+      }
+    }
+    var L = function (v) { return -0.691 + 10 * Math.log10(v); };
+    var abs = z.filter(function (v) { return v > 0 && L(v) > -70; });
+    if (!abs.length) return -70;
+    var mean = abs.reduce(function (a, b) { return a + b; }, 0) / abs.length;
+    var rel = L(mean) - 10;
+    var gated = abs.filter(function (v) { return L(v) > rel; });
+    var m2 = gated.reduce(function (a, b) { return a + b; }, 0) / gated.length;
+    return L(m2);
+  }
+
+  /** Find where speech starts and ends. */
+  function detectSpeech(x, sr, noiseDb) {
+    var ms = 10, n = Math.round(sr * ms / 1000), f = frameDb(x, sr, ms);
+    if (!f.length) return null;
+    var floor = (noiseDb != null && isFinite(noiseDb)) ? Math.min(noiseDb, percentile(f, 0.2)) : percentile(f, 0.1);
+    var top = Math.max.apply(null, f);
+    var thr = Math.max(floor + 10, top - 45);
+    var run = 0, start = -1, end = -1;
+    for (var i = 0; i < f.length; i++) {
+      if (f[i] > thr) { run++; if (run >= 3 && start === -1) start = i - 2; } else run = 0;
+    }
+    run = 0;
+    for (var k = f.length - 1; k >= 0; k--) {
+      if (f[k] > thr) { run++; if (run >= 3) { end = k + 2; break; } } else run = 0;
+    }
+    if (start === -1 || end === -1 || end <= start) return null;
+    return { start: start * n, end: Math.min(x.length, (end + 1) * n), floor: floor, top: top };
+  }
+
+  /**
+   * raw (any sample rate) -> { master: unprocessed 48 kHz, processed: trimmed, levelled and
+   * padded 48 kHz, stats }.
+   */
+  function processTake(raw, sr, settings, noiseDb) {
+    return resample(raw, sr, 48000).then(function (x48) {
+      var fs = 48000;
+      var master = x48;
+      var x = removeDC(x48);
+      var warnings = [];
+      var duration = x.length / fs;
+      var rawPeak = peakDb(x);
+      var clipped = rawPeak > -0.5;
+      if (duration < 0.4) throw new Error('the recording is too short');
+      var sp = detectSpeech(x, fs, noiseDb);
+      if (!sp) {
+        sp = { start: 0, end: x.length };
+        warnings.push({ level: 'bad', text: 'No clear speech was found. Check the microphone and record again.' });
+      }
+      var pre = Math.round(0.20 * fs), post = Math.round(0.30 * fs);
+      var a = Math.max(0, sp.start - pre), b = Math.min(x.length, sp.end + post);
+      if (sp.start < Math.round(0.15 * fs)) warnings.push({ level: 'warn', text: 'Speech starts right at the beginning. Wait a moment after pressing Record before speaking, so the first sound is not cut.' });
+      if (x.length - sp.end < Math.round(0.15 * fs)) warnings.push({ level: 'warn', text: 'Speech runs to the very end. Wait a moment after finishing before pressing Stop.' });
+      var seg = x.slice(a, b);
+      var fade = Math.round(0.01 * fs);
+      for (var i = 0; i < fade && i < seg.length; i++) { var g = i / fade; seg[i] *= g; seg[seg.length - 1 - i] *= g; }
+      var rawL = lufs(seg, fs);
+      var target = Number(settings.target_lufs) || -18, maxPeak = Number(settings.max_peak_db) || -1;
+      var segPeak = peakDb(seg);
+      var gainDb = target - rawL;
+      if (segPeak + gainDb > maxPeak) gainDb = maxPeak - segPeak;
+      var gain = Math.pow(10, gainDb / 20);
+      var lead = Math.round((Number(settings.lead_silence_s) || 0.75) * fs), tail = Math.round((Number(settings.tail_silence_s) || 0.75) * fs);
+      var out = new Float32Array(lead + seg.length + tail);
+      for (var j = 0; j < seg.length; j++) out[lead + j] = seg[j] * gain;
+      var finalL = lufs(out.subarray(lead, lead + seg.length), fs);
+      if (clipped) warnings.push({ level: 'bad', text: 'The recording distorted (too loud). Move the device a little further away or speak a little softer, and record again.' });
+      else if (rawPeak > -3) warnings.push({ level: 'warn', text: 'Very close to distorting. Consider moving the device slightly further away.' });
+      if (rawL < -42) warnings.push({ level: 'warn', text: 'The voice is quiet compared with the room. Move the device a little closer.' });
+      if (gainDb > 24) warnings.push({ level: 'warn', text: 'A lot of amplification was needed, which also raises background noise. Speak closer to the device.' });
+      return {
+        master: master, processed: out,
+        stats: { duration_s: duration, speech_s: seg.length / fs, raw_peak_db: rawPeak, peak_db: peakDb(out),
+          raw_lufs: rawL, lufs: finalL, gain_db: gainDb, clipped: clipped, warnings: warnings }
+      };
+    });
+  }
+
+  function encodeWav24(x, sr) {
+    var n = x.length, data = n * 3, buf = new ArrayBuffer(44 + data), v = new DataView(buf);
+    var w = function (o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + data, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 3, true); v.setUint16(32, 3, true); v.setUint16(34, 24, true);
+    w(36, 'data'); v.setUint32(40, data, true);
+    var o = 44;
+    for (var i = 0; i < n; i++) {
+      var s = Math.max(-1, Math.min(1, x[i]));
+      var q = Math.round(s < 0 ? s * 8388608 : s * 8388607);
+      if (q < 0) q += 16777216;
+      v.setUint8(o, q & 255); v.setUint8(o + 1, (q >> 8) & 255); v.setUint8(o + 2, (q >> 16) & 255); o += 3;
+    }
+    return new Uint8Array(buf);
+  }
+
+  function encodeMp3(x, sr, kbps, tags) {
+    if (typeof lamejs === 'undefined') throw new Error('the MP3 encoder did not load; check the internet connection and reload');
+    var enc = new lamejs.Mp3Encoder(1, sr, kbps);
+    var pcm = new Int16Array(x.length);
+    for (var i = 0; i < x.length; i++) { var s = Math.max(-1, Math.min(1, x[i])); pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767); }
+    var parts = [], total = 0;
+    for (var k = 0; k < pcm.length; k += 1152) {
+      var b = enc.encodeBuffer(pcm.subarray(k, k + 1152));
+      if (b.length) { parts.push(new Uint8Array(b)); total += b.length; }
+    }
+    var e = enc.flush(); if (e.length) { parts.push(new Uint8Array(e)); total += e.length; }
+    var head = tags ? id3(tags) : new Uint8Array(0);
+    var out = new Uint8Array(head.length + total), o = 0;
+    out.set(head, 0); o = head.length;
+    parts.forEach(function (p) { out.set(p, o); o += p.length; });
+    return out;
+  }
+
+  // Minimal ID3v2.3 tag writer (UTF-16 text frames).
+  function id3(t) {
+    function utf16(s) {
+      var a = [0xFF, 0xFE];
+      for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a.push(c & 255, c >> 8); }
+      return a;
+    }
+    function frame(id, body) {
+      var h = [];
+      for (var i = 0; i < 4; i++) h.push(id.charCodeAt(i));
+      var n = body.length; h.push((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255, 0, 0);
+      return h.concat(body);
+    }
+    function text(id, s) { return frame(id, [1].concat(utf16(String(s)), [0, 0])); }
+    function langText(id, s) { return frame(id, [1, 0x65, 0x6E, 0x67].concat(utf16(''), [0, 0], utf16(String(s)), [0, 0])); }
+    var frames = [];
+    if (t.title) frames = frames.concat(text('TIT2', t.title));
+    if (t.artist) frames = frames.concat(text('TPE1', t.artist));
+    if (t.album) frames = frames.concat(text('TALB', t.album));
+    if (t.track) frames = frames.concat(text('TRCK', t.track));
+    if (t.comment) frames = frames.concat(langText('COMM', t.comment));
+    if (t.lyrics) frames = frames.concat(langText('USLT', t.lyrics));
+    var size = frames.length;
+    var head = [0x49, 0x44, 0x33, 3, 0, 0, (size >> 21) & 127, (size >> 14) & 127, (size >> 7) & 127, size & 127];
+    return new Uint8Array(head.concat(frames));
+  }
+
+  function toBase64(bytes) {
+    var s = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+  function fromBase64(b64) {
+    var s = atob(b64), out = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+    return out;
+  }
+
+  return { removeDC: removeDC, peakDb: peakDb, noiseFloorDb: noiseFloorDb, lufs: lufs, detectSpeech: detectSpeech,
+    processTake: processTake, encodeWav24: encodeWav24, encodeMp3: encodeMp3, id3: id3,
+    toBase64: toBase64, fromBase64: fromBase64, resample: resample };
+})();
+</script>
+</body>
+</html>
