@@ -154,7 +154,7 @@
   <h1>Sabiri Portal</h1>
   <nav id="nav">
     <button data-view="sentences" class="active">Sentences</button>
-    <button data-view="export">Export audio</button>
+    <button data-view="export" style="display:none">Export audio</button>
     <button data-view="users">Users</button>
     <button data-view="activity">Activity</button>
     <button data-view="help">Help</button>
@@ -353,7 +353,7 @@ function call(fn) {
   });
 }
 function signedOut() {
-  TOKEN = null; store('sabiri_token', null);
+  TOKEN = null; store('sabiri_token', null); BootCache.clear();
   showLogin('Your sign-in has ended. Please sign in again.');
 }
 
@@ -403,26 +403,74 @@ function buildTopics() {
 }
 
 /* ============================================================ boot */
+// The last loaded data is kept in this browser (IndexedDB), so the portal opens at once
+// and then refreshes from Drive in the background. It is cleared on sign-out.
+var BootCache = (function () {
+  function open() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open('sabiri_cache', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+        r.onsuccess = function () { res(r.result); }; r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function op(mode, fn) {
+    return open().then(function (db) {
+      return new Promise(function (res) {
+        if (!db) return res(null);
+        try { var tx = db.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = function () { res(q && q.result); }; tx.onerror = function () { res(null); }; }
+        catch (e) { res(null); }
+      });
+    });
+  }
+  return {
+    get: function (email) { return op('readonly', function (st) { return st.get('boot'); }).then(function (v) { return v && v.email === email ? v.data : null; }); },
+    put: function (email, data) { return op('readwrite', function (st) { return st.put({ email: email, data: data, at: Date.now() }, 'boot'); }); },
+    clear: function () { return op('readwrite', function (st) { return st.clear(); }); }
+  };
+})();
+
+function applyBoot(d, fromCache) {
+  var firstTime = !S.sentences.length;
+  S.user = d.user; S.settings = d.settings; S.lastSession = d.lastSession || null;
+  if (!S.session) reuseTodaysSession();
+  S.users = d.users; S.canExport = !!d.canExport;
+  S.sentences = d.sentences.map(function (s) { s.id = Number(s.id); s.rev = Number(s.rev) || 0; return s; });
+  S.byId = {}; S.sentences.forEach(function (s) { S.byId[s.id] = s; });
+  buildTopics();
+  $('who').textContent = d.user.email; $('signOutBtn').style.display = '';
+  document.querySelector('nav button[data-view="export"]').style.display = S.canExport ? '' : 'none';
+  if (!S.canExport && S.view === 'export') showView('sentences');
+  if (firstTime) {
+    $('loading').classList.add('hidden');
+    showView('sentences');
+    var first = S.sentences.filter(function (s) { return !s.rec_status || s.rec_status === 'none'; })[0] || S.sentences[0];
+    renderTopics(); renderList(); select(first.id);
+    if (stored('sabiri_welcomed') !== '1') showWelcome();
+  } else {
+    renderTopics(); renderList();
+    if (!Rec.recording && !S.pending && S.byId[S.currentId]) renderCard();
+  }
+}
+
 function boot() {
   $('login').classList.add('hidden'); $('loading').classList.remove('hidden');
   $('loading').textContent = 'Loading the examples…';
+  var email = stored('sabiri_email');
+  BootCache.get(email).then(function (cached) {
+    if (cached && !S.sentences.length) { applyBoot(cached, true); UQ.init(); }
+  });
   return call('api_bootstrap').then(function (d) {
-  S.user = d.user; S.settings = d.settings; S.lastSession = d.lastSession || null;
-  reuseTodaysSession(); S.users = d.users; S.rootFolderUrl = d.rootFolderUrl; S.sheetUrl = d.sheetUrl;
-  S.sentences = d.sentences.map(function (s) { s.id = Number(s.id); s.rev = Number(s.rev) || 0; return s; });
-  S.sentences.forEach(function (s) { S.byId[s.id] = s; });
-  buildTopics();
-  S.topic = null;
-  $('who').textContent = d.user.email; $('signOutBtn').style.display = '';
-  UQ.init();
-  $('loading').classList.add('hidden');
-  showView('sentences');
-  var first = S.sentences.filter(function (s) { return !s.rec_status || s.rec_status === 'none'; })[0] || S.sentences[0];
-  renderTopics(); renderList(); select(first.id);
-  if (stored('sabiri_welcomed') !== '1') showWelcome();
-}).catch(function (e) {
-  if (TOKEN) $('loading').textContent = 'Could not load the portal: ' + errMsg(e);
-});
+    var had = !!S.sentences.length;
+    applyBoot(d, false);
+    if (!had) UQ.init();
+    BootCache.put(d.user.email, d);
+  }).catch(function (e) {
+    if (!TOKEN) return;
+    if (S.sentences.length) toast('Could not refresh from Drive: ' + errMsg(e) + '. Showing the last loaded data.', 7000);
+    else $('loading').textContent = 'Could not load the portal: ' + errMsg(e);
+  });
 }
 
 function showWelcome() {
@@ -436,6 +484,7 @@ function showWelcome() {
 
 /* ============================================================ sign-in */
 function showLogin(msg) {
+  S.sentences = []; S.byId = {}; S.session = null; S.currentId = null; S.pending = null; S.takesCache = {};
   document.querySelectorAll('main > section').forEach(function (x) { x.classList.add('hidden'); });
   $('loading').classList.add('hidden'); $('login').classList.remove('hidden');
   $('nav').style.visibility = 'hidden'; $('who').textContent = ''; $('signOutBtn').style.display = 'none';
@@ -471,7 +520,7 @@ $('backBtn').addEventListener('click', function () { showLogin(''); });
 $('signOutBtn').addEventListener('click', function () {
   if (UQ.count() && !confirm(UQ.count() + ' recording(s) are not saved yet. They stay in this browser and will be saved after you sign in again. Sign out anyway?')) return;
   if (!UQ.count() && !confirm('Sign out of the portal on this device?')) return;
-  var t = TOKEN; TOKEN = null; store('sabiri_token', null);
+  var t = TOKEN; TOKEN = null; store('sabiri_token', null); BootCache.clear();
   post({ action: 'signOut', token: t }).catch(function () {}).then(function () { location.reload(); });
 });
 if (TOKEN) boot(); else showLogin('');
@@ -660,12 +709,6 @@ function renderRecorderBox(s) {
     box.appendChild(el('p', { class: 'meta', text: 'This folk song can be recorded spoken, sung, or both. The sung version is saved as 0679' + (S.settings.sung_suffix || '_sung') + '.mp3.' }));
     box.appendChild(vbox);
   }
-  if (!S.session) {
-    box.appendChild(el('p', { class: 'meta', text: S.lastSession ? 'Each recording day starts with a 4-second room check and the reference sentence. Your recording details are already saved.' :
-      'The first time, you enter your recording details once. After that, each recording day starts with a 4-second room check and the reference sentence.' }));
-    box.appendChild(el('button', { class: 'primary', text: 'Start recording session', onclick: function () { openSessionWizard(false); } }));
-    return box;
-  }
   var ck = el('details', { class: 'check' }, [el('summary', { text: 'Before you record: checklist' }), el('ol', {}, [
     el('li', { text: 'Same room, device and distance as before. Device on a stand, 20–30 cm from your mouth.' }),
     el('li', { text: 'Read the sentence silently once.' }),
@@ -677,6 +720,12 @@ function renderRecorderBox(s) {
   if (stored('sabiri_checklist') !== 'closed') ck.open = true;
   ck.addEventListener('toggle', function () { store('sabiri_checklist', ck.open ? 'open' : 'closed'); });
   box.appendChild(ck);
+  if (!S.session) {
+    box.appendChild(el('p', { class: 'meta', text: S.lastSession ? 'Each recording day starts with a 4-second room check and the reference sentence. Your recording details are already saved.' :
+      'The first time, you enter your recording details once. After that, each recording day starts with a 4-second room check and the reference sentence.' }));
+    box.appendChild(el('button', { class: 'primary', text: 'Start recording session', onclick: function () { openSessionWizard(false); } }));
+    return box;
+  }
   box.appendChild(el('p', { class: 'meta' }, ['Today\'s session · ' + (S.session.dialect || '') + ' · ' + (S.session.device || '') + ' · ',
     el('a', { href: '#', text: 'new room check', onclick: function (e) { e.preventDefault(); S.session = null; openSessionWizard(); } })]));
   var btn = el('button', { class: 'recbtn' + (Rec.recording ? ' stop' : ''), id: 'recBtn', text: Rec.recording ? '■ Stop' : '● Record', onclick: toggleRecord });
